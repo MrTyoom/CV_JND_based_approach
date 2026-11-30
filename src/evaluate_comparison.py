@@ -71,6 +71,7 @@ def main():
     parser.add_argument("--noise-mode", choices=("on", "off"), required=True)
     parser.add_argument("--dataset", default="ilee0022/Caltech-256")
     parser.add_argument("--examples", type=int, default=512)
+    parser.add_argument("--full-test", action="store_true", help="use every example in the test split")
     parser.add_argument("--subset-seed", type=int, default=2026)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--workers", type=int, default=8)
@@ -108,7 +109,9 @@ def main():
     source = ProfileModel(load_baseline(args.baseline_dir, device), False)
     _, _, full_loader = create_loaders(args.batch_size, args.workers, args.seed, args.dataset)
     indices = torch.randperm(len(full_loader.dataset), generator=
-                             torch.Generator().manual_seed(args.subset_seed))[:args.examples].tolist()
+                             torch.Generator().manual_seed(args.subset_seed)).tolist()
+    if not args.full_test:
+        indices = indices[:args.examples]
     loader = DataLoader(Subset(full_loader.dataset, indices), batch_size=args.batch_size,
                         shuffle=False, num_workers=args.workers)
     profile = torch.tensor(profile, device=device)
