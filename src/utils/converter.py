@@ -9,11 +9,7 @@ class ImageConverter:
             [0.2126729, 0.7151522, 0.0721750],
             [0.0193339, 0.1191920, 0.9503041]
         ], dtype=np.float64)
-        self.M_inv = np.array([
-            [ 3.1338561, -1.6168667, -0.4906146],
-            [-0.9787684,  1.9161415,  0.0334540],
-            [ 0.0719453, -0.2289914,  1.4052427]
-        ], dtype=np.float64)
+        self.M_inv = np.linalg.inv(self.M)
 
         self.L_MAX = float(L_MAX)
         self.L_MIN = float(L_MIN)
@@ -71,3 +67,19 @@ class ImageConverter:
         V = self.sRGB_Companding(Y_lin)
         gray_matrix = np.rint(V * 255).astype(np.uint8)
         return gray_matrix
+
+    def xyzL_to_RGB(self, xyzL_image: np.ndarray) -> np.ndarray:
+        """Переводит (x, y, z, L_physical) обратно в 8-битный sRGB."""
+        xyzL = np.asarray(xyzL_image, dtype=np.float64)
+        x = xyzL[..., 0]
+        y = xyzL[..., 1]
+        z = xyzL[..., 2]
+        L = xyzL[..., 3]
+
+        Y = np.clip((L - self.L_MIN) / (self.L_MAX - self.L_MIN), 0.0, 1.0)
+        scale = np.where(y > self.eps, Y / np.maximum(y, self.eps), 0.0)
+        XYZ = np.stack([x * scale, Y, z * scale], axis=-1)
+
+        linRGB = np.clip((XYZ.reshape(-1, 3) @ self.M_inv.T).reshape(XYZ.shape), 0.0, 1.0)
+        sRGB = self.sRGB_Companding(linRGB)
+        return np.rint(sRGB * 255.0).astype(np.uint8)

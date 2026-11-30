@@ -95,20 +95,33 @@ class FoveatedJND:
         lambd = L / (1e2 * self._l(La))
         return self.L0 * self._A(La) * self._C(La) * self._Lambda(lambd) * self._S(La, phi_d=phi_d) * self._P()
 
-    def loss(self, La: float, luminance: np.ndarray, probability: np.ndarray, phi_d: float | np.ndarray | None = None) -> float:
+    def loss(
+        self,
+        La: float,
+        luminance: np.ndarray,
+        probability: np.ndarray,
+        phi_d: float | np.ndarray | None = None,
+        loss_mode: str = "abs"
+    ) -> float:
         """Функция потерь симметрии порогов JND."""
         if not np.isfinite(La) or La <= 0:
             return math.inf
         ratio = self.D(luminance, La, phi_d=phi_d) / self.D(La, luminance, phi_d=phi_d)
         if np.any(~np.isfinite(ratio)) or np.any(ratio <= 0):
             return math.inf
-        return float(np.sum(probability * np.abs(np.log(ratio))))
+        log_ratio = np.log(ratio)
+        if loss_mode == "abs":
+            return float(np.sum(probability * np.abs(log_ratio)))
+        if loss_mode == "square":
+            return float(np.sum(probability * (log_ratio ** 2)))
+        raise ValueError(f"Unknown loss_mode: {loss_mode}")
 
     def find_la(
         self,
         fixation_luminances: list[float] | np.ndarray,
         weights: list[float] | np.ndarray | None = None,
-        angular_sizes: list[float] | np.ndarray | float | None = None
+        angular_sizes: list[float] | np.ndarray | float | None = None,
+        loss_mode: str = "abs"
     ) -> float:
         """Находит общую яркость адаптации La по точкам фиксации."""
         lums = np.asarray(fixation_luminances, dtype=np.float64).ravel()
@@ -125,7 +138,7 @@ class FoveatedJND:
 
         def objective(log_la):
             val = math.exp(float(log_la))
-            return self.loss(val, lums, probs, phi_d=phis)
+            return self.loss(val, lums, probs, phi_d=phis, loss_mode=loss_mode)
 
         opt = minimize_scalar(
             objective,
@@ -135,33 +148,47 @@ class FoveatedJND:
         self.la = math.exp(float(opt.x))
         return self.la
 
-    def build_level_boundaries(self) -> np.ndarray:
+    def build_level_boundaries(
+        self,
+        l_min: float | None = None,
+        l_max: float | None = None,
+        phi_d: float | None = None
+    ) -> np.ndarray:
         """Строит границы различимых уровней яркости JND."""
+        l_min_val = float(l_min) if l_min is not None else self.L0
+        l_max_val = float(l_max) if l_max is not None else self.l_max
+
         right_bounds: list[float] = []
-        curr_l = self.la
-        while curr_l < self.l_max:
-            step = float(self.D(L=curr_l, La=self.la))
+        curr_l = float(self.la)
+        while curr_l < l_max_val:
+            step = float(self.D(L=curr_l, La=self.la, phi_d=phi_d))
             if step <= 0:
                 break
             curr_l += step
-            right_bounds.append(min(curr_l, self.l_max))
+            right_bounds.append(min(curr_l, l_max_val))
 
         left_bounds: list[float] = []
-        curr_l = self.la
-        while curr_l > self.L0:
-            step = float(self.D(L=curr_l, La=self.la))
+        curr_l = float(self.la)
+        while curr_l > l_min_val:
+            step = float(self.D(L=curr_l, La=self.la, phi_d=phi_d))
             if step <= 0:
                 break
             curr_l -= step
-            left_bounds.append(max(curr_l, self.L0))
+            left_bounds.append(max(curr_l, l_min_val))
 
         self.len_left = len(left_bounds)
         left_bounds.reverse()
         self.bounds = np.array(left_bounds + [self.la] + right_bounds, dtype=np.float64)
+        self.k_grid = np.arange(-self.len_left, len(self.bounds) - self.len_left, dtype=np.int64)
         return self.bounds
 
     def l_to_k(self, l_val: float | np.ndarray) -> int | np.ndarray:
-        """Переводит физическую яркость в номер уровня восприятия."""
+        """Переводит физическую яркость в номер уровня"""
         idx = np.searchsorted(self.bounds, l_val, side="right") - 1
         idx = np.clip(idx, 0, len(self.bounds) - 1)
         return idx - self.len_left
+
+    def k_to_l(self, k_val: int | np.ndarray) -> float | np.ndarray:
+        """Переводит целые уровни JND обратно в физические яркости"""
+        idx = np.clip(np.asarray(k_val, dtype=np.int64) + self.len_left, 0, len(self.bounds) - 1)
+        return self.bounds[idx]

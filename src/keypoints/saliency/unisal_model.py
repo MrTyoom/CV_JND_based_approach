@@ -28,12 +28,14 @@ def load_unisal_model(device: str | torch.device = "cpu"):
 def predict_unisal_attention(
     image: np.ndarray | Image.Image | Path | str,
     model: torch.nn.Module,
-    device: str | torch.device = "cpu",
+    device: str | torch.device | None = None,
     source: str = "SALICON",
     resize: bool = False,
     small_size: tuple[int, int] = (384, 224)
 ) -> np.ndarray:
     """Считает карту внимания UNISAL на оригинальном разрешении или с ресайзом."""
+    if device is None:
+        device = next(model.parameters()).device
     if isinstance(image, (str, Path)):
         image_pil = Image.open(str(image)).convert("RGB")
     elif isinstance(image, np.ndarray):

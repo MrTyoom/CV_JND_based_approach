@@ -12,7 +12,8 @@ def blur_for_keypoint(
     retina: RetinalBiology,
     base_sigma: float = 0.2,
     scale_density: float = 150.0,
-    quantization_step: float = 0.5
+    quantization_step: float = 0.5,
+    clip_uint8: bool = True
 ) -> tuple[np.ndarray, np.ndarray]:
     """Размывает картинку вокруг точки фиксации по плотности клеток сетчатки."""
     h, w = image.shape[:2]
@@ -60,8 +61,10 @@ def blur_for_keypoint(
     else:
         final_img = result / weight
 
-    blurred_uint8 = np.clip(final_img, 0, 255).astype(np.uint8)
-    return blurred_uint8, density_map
+    if clip_uint8:
+        blurred_uint8 = np.clip(final_img, 0, 255).astype(np.uint8)
+        return blurred_uint8, density_map
+    return final_img, density_map
 
 def weighting_for_keypoint(
     image: np.ndarray,
@@ -70,11 +73,30 @@ def weighting_for_keypoint(
     retina: RetinalBiology,
     converter: ImageConverter,
     base_sigma: float = 0.2,
-    scale_density: float = 150.0
+    scale_density: float = 150.0,
+    use_energy: bool = False
 ) -> float:
     """Считает физическую яркость адаптации La (кд/м2) в точке взгляда."""
     kp = keypoint.center if hasattr(keypoint, "center") else keypoint
     deg_per_px = geometry.deg_per_px(image.shape[1])
+
+    if use_energy:
+        l_physical_raw = converter.RGB_to_xyzL(image)[..., 3]
+        energy_map = l_physical_raw ** 2
+        blurred_energy, density_map = blur_for_keypoint(
+            image=energy_map,
+            keypoint=kp,
+            deg_per_px=deg_per_px,
+            retina=retina,
+            base_sigma=base_sigma,
+            scale_density=scale_density,
+            clip_uint8=False
+        )
+        total_density = np.sum(density_map)
+        if total_density == 0:
+            return 0.0
+        mean_energy = float(np.sum(blurred_energy * density_map) / total_density)
+        return float(np.sqrt(max(mean_energy, 0.0)))
 
     blurred_img, density_map = blur_for_keypoint(
         image=image,
@@ -100,7 +122,8 @@ def extract_fixation_luminances(
     retina: RetinalBiology,
     converter: ImageConverter,
     base_sigma: float = 0.2,
-    scale_density: float = 150.0
+    scale_density: float = 150.0,
+    use_energy: bool = False
 ) -> list[float]:
     """Считает яркость La для всех переданных точек взгляда."""
     if not keypoints:
@@ -114,7 +137,8 @@ def extract_fixation_luminances(
             retina=retina,
             converter=converter,
             base_sigma=base_sigma,
-            scale_density=scale_density
+            scale_density=scale_density,
+            use_energy=use_energy
         )
         for kp in keypoints
     ]
