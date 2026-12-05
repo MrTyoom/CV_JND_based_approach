@@ -10,6 +10,8 @@ from data import IMAGENET100, create_loaders
 from evaluate_comparison import best_pgd, load_target
 from evaluate_conditional import averaged_logits, eot_fgsm, set_seed
 
+PGD_STEPS = 10
+
 
 class NoiselessBackward(torch.nn.Module):
     """BPDA: sample noisy logits forward, use the same conditioner without noise backward."""
@@ -61,7 +63,7 @@ def main():
     def attack(model, inputs, labels, condition, eot, samples):
         if args.attack == "fgsm":
             return eot_fgsm(model, inputs, labels, condition, eps, eot)
-        return best_pgd(model, inputs, labels, condition, eps, 20, eot, samples, 1)
+        return best_pgd(model, inputs, labels, condition, eps, PGD_STEPS, eot, samples, 1)
 
     for inputs, labels in loader:
         inputs, labels = inputs.to(device), labels.to(device)
@@ -79,6 +81,7 @@ def main():
     temp = result.with_suffix(".tmp")
     temp.write_text(json.dumps(dict(profile=args.profile, seed=args.seed, epsilon_px=args.epsilon,
                                     attack=args.attack, examples=total,
+                                    pgd_steps=PGD_STEPS if args.attack == "pgd" else None,
                                     accuracy={k: v / total for k, v in counts.items()}), indent=2))
     temp.replace(result)
 
