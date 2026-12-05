@@ -1,2 +1,0 @@
-model,seed,profile,noise_mode,epsilon_px,examples,clean_accuracy,white_pgd_accuracy,transfer_pgd_accuracy,pgd_steps,restarts,eot_samples,mc_samples,subset_seed
-film_fixed_250,42,"[2.5, 2.5, 2.5, 2.5]",off,2.0,512,0.259765625,0.181640625,0.259765625,50,5,1,1,2026

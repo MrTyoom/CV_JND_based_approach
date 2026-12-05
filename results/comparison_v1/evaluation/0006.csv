@@ -1,2 +1,0 @@
-model,seed,profile,noise_mode,epsilon_px,examples,clean_accuracy,white_pgd_accuracy,transfer_pgd_accuracy,pgd_steps,restarts,eot_samples,mc_samples,subset_seed
-conditional_axon,42,"[0.5, 0.5, 0.5, 0.5]",off,2.0,512,0.66796875,0.111328125,0.60546875,50,5,1,1,2026

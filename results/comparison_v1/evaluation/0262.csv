@@ -1,2 +1,0 @@
-model,seed,profile,noise_mode,epsilon_px,examples,clean_accuracy,white_pgd_accuracy,transfer_pgd_accuracy,pgd_steps,restarts,eot_samples,mc_samples,subset_seed
-adaptive_v2_first,43,"[0.0, 2.25, 0.699999988079071, 0.10000000149011612]",on,4.0,512,0.62890625,0.017578125,0.44140625,50,5,16,3,2026
