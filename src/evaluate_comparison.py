@@ -28,7 +28,7 @@ def load_target(path, device):
     state = torch.load(path / "model.pt", map_location="cpu", weights_only=True)
     conditional = any("conditioner." in key for key in state)
     if conditional:
-        network = ConditionalCORnetRT(num_classes=257,
+        network = ConditionalCORnetRT(num_classes=metadata.get("num_classes", 257),
                                       conditioner_hidden=metadata["conditioner_hidden"],
                                       max_sigma=metadata["max_sigma"])
         profile = metadata.get("fixed_profile") or [0.0] * 4
@@ -36,7 +36,7 @@ def load_target(path, device):
         profile_dict = metadata.get("axon_profile", {})
         profile = [profile_dict.get(b, metadata.get("sigma_axon", 0.0))
                    for b in ("V1", "V2", "V4", "IT")]
-        network = CORnetRT(num_classes=257, axon_profile=dict(zip(
+        network = CORnetRT(num_classes=metadata.get("num_classes", 257), axon_profile=dict(zip(
             ("V1", "V2", "V4", "IT"), profile)))
     network = NormalizedModel(network)
     network.load_state_dict(state, strict=True)

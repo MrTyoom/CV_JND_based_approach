@@ -11,7 +11,7 @@ from torch.nn.modules.utils import consume_prefix_in_state_dict_if_present
 
 from attacks import evaluate, fgsm, pgd
 from cornet_rt import CORnetRT, NormalizedModel
-from data import create_loaders
+from data import create_loaders, class_count
 from train import fit
 
 
@@ -75,7 +75,7 @@ def build_model(args):
     state_dict = checkpoint.get("state_dict", checkpoint)
     consume_prefix_in_state_dict_if_present(state_dict, "module.")
     model.load_state_dict(state_dict, strict=True)
-    model.decoder.linear = nn.Linear(512, 257)
+    model.decoder.linear = nn.Linear(512, class_count(args.dataset))
     return NormalizedModel(model)
 
 
@@ -124,6 +124,7 @@ def main():
     )
     result = {
         "name": args.name,
+        "num_classes": class_count(args.dataset),
         "sweep_kind": args.sweep_kind,
         "sweep_level": args.sweep_level,
         "seed": args.seed,

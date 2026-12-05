@@ -10,7 +10,7 @@ import torch
 import torch.nn.functional as F
 
 from cornet_rt import ConditionalCORnetRT, NormalizedModel
-from data import create_loaders
+from data import create_loaders, class_count
 
 
 BLOCKS = ("V1", "V2", "V4", "IT")
@@ -52,7 +52,7 @@ def set_seed(seed):
 def build_model(args, checkpoint_path):
     model = NormalizedModel(
         ConditionalCORnetRT(
-            num_classes=257,
+            num_classes=class_count(args.dataset),
             conditioner_hidden=args.conditioner_hidden,
             max_sigma=args.max_sigma,
         )
@@ -254,6 +254,7 @@ def main():
     result = {
         "name": args.name,
         "seed": args.seed,
+        "num_classes": class_count(args.dataset),
         "model_kind": "conditional_axon",
         "fixed_profile": args.fixed_profile,
         "arguments": {key: str(value) if isinstance(value, Path) else value
