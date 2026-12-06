@@ -11,6 +11,7 @@ class ViewingGeometry:
     width_px: int = 1920
     height_px: int = 1080
     diagonal_inch: float = 16.0
+    scale_to_screen: bool = True
 
     pixel_size_mm: float = field(init=False)
     width_mm: float = field(init=False)
@@ -26,7 +27,7 @@ class ViewingGeometry:
 
     def deg_per_px(self, img_width_px: int | None = None) -> float:
         """Градусы зрительного угла на один пиксель."""
-        if img_width_px is None or img_width_px == self.width_px:
+        if not self.scale_to_screen or img_width_px is None or img_width_px == self.width_px:
             rad = self.pixel_size_mm / self.view_dist_mm
             return rad * (180.0 / math.pi)
 
