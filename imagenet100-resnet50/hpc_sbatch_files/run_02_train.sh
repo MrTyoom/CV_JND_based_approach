@@ -1,17 +1,16 @@
 #!/bin/bash
 #SBATCH --job-name=r50_train
-#SBATCH --partition=rocky
-#SBATCH --nodes=1
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task=4
-#SBATCH --gpus-per-node=1
-#SBATCH --mem=32G
-#SBATCH --time=12:00:00
+#SBATCH --output=/home/misavinov/scratch/ws/my_space/foveated-jnd/imagenet100-resnet50/logs/train_models-%A_task%a.log
+#SBATCH --error=/home/misavinov/scratch/ws/my_space/foveated-jnd/imagenet100-resnet50/logs/train_models-%A_task%a.err
 #SBATCH --array=0-4%4
-#SBATCH --output=logs/%x_%A_%a.out
-#SBATCH --error=logs/%x_%A_%a.err
+#SBATCH --time=12:00:00
+#SBATCH --cpus-per-task=6
+#SBATCH --nodes=1
+#SBATCH --gpus=1
+#SBATCH --partition=rocky
 
-module load Python/Anaconda_v03.2023
+module purge
+module load Python
 source activate jnd_env
 
 set -euo pipefail
@@ -37,10 +36,11 @@ else
     RES_DIR="${REPO_DIR}/imagenet100-resnet50/results/${DETECTOR}_${MODE}"
 fi
 
-mkdir -p logs "$OUT_DIR" "$RES_DIR"
+mkdir -p "$REPO_DIR/imagenet100-resnet50/logs" "$OUT_DIR" "$RES_DIR"
 cd "$REPO_DIR"
+export PYTHONPATH="$REPO_DIR"
 
-echo "=== Training ResNet-50: detector=${DETECTOR}, mode=${MODE} -> weights:${OUT_DIR}/${MODE}, results:${RES_DIR} ==="
+echo "Training ResNet-50: detector=${DETECTOR}, mode=${MODE} -> weights:${OUT_DIR}/${MODE}, results:${RES_DIR}"
 
 python imagenet100-resnet50/train.py \
     --mode "$MODE" \
@@ -56,4 +56,4 @@ python imagenet100-resnet50/train.py \
     --label-smoothing 0.1 \
     --cutmix-prob 0.5 \
     --cutmix-alpha 1.0 \
-    --num-workers 4
+    --num-workers 6

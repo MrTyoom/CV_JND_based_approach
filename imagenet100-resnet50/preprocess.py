@@ -93,7 +93,6 @@ def preprocess_split(
             "xzk",
             shape=(total_n, 3, 224, 224),
             dtype="float16",
-            chunks=(1, 3, 224, 224),
         )
         lbl_ds = f.create_dataset("labels", shape=(total_n,), dtype="int64")
 

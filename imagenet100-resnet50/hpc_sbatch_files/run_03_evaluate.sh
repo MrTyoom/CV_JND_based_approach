@@ -1,17 +1,16 @@
 #!/bin/bash
 #SBATCH --job-name=r50_eval
-#SBATCH --partition=rocky
-#SBATCH --nodes=1
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task=8
-#SBATCH --gpus-per-node=1
-#SBATCH --mem=32G
-#SBATCH --time=06:00:00
+#SBATCH --output=/home/misavinov/scratch/ws/my_space/foveated-jnd/imagenet100-resnet50/logs/eval_models-%A_task%a.log
+#SBATCH --error=/home/misavinov/scratch/ws/my_space/foveated-jnd/imagenet100-resnet50/logs/eval_models-%A_task%a.err
 #SBATCH --array=0-3
-#SBATCH --output=logs/%x_%A_%a.out
-#SBATCH --error=logs/%x_%A_%a.err
+#SBATCH --time=06:00:00
+#SBATCH --cpus-per-task=8
+#SBATCH --nodes=1
+#SBATCH --gpus=1
+#SBATCH --partition=rocky
 
-module load Python/Anaconda_v03.2023
+module purge
+module load Python
 source activate jnd_env
 
 set -euo pipefail
@@ -31,10 +30,11 @@ TAG="${DETECTOR}_${MODE}"
 H5_DIR="${H5_BASE}_${DETECTOR}"
 OUT_DIR="${REPO_DIR}/imagenet100-resnet50/results/${TAG}"
 
-mkdir -p logs "$OUT_DIR"
+mkdir -p "$REPO_DIR/imagenet100-resnet50/logs" "$OUT_DIR"
 cd "$REPO_DIR"
+export PYTHONPATH="$REPO_DIR"
 
-echo "=== Evaluating ResNet-50: ${TAG} ==="
+echo "Evaluating ResNet-50: ${TAG}"
 
 python imagenet100-resnet50/val.py \
     --detector "$DETECTOR" \

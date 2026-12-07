@@ -1,0 +1,50 @@
+[
+  {
+    "scenario": "rgb_clean",
+    "attack": "none",
+    "eps_255": 0,
+    "accuracy": 0.8492
+  },
+  {
+    "scenario": "xzk_clean",
+    "attack": "none",
+    "eps_255": 0,
+    "accuracy": 0.8284
+  },
+  {
+    "scenario": "rgb_whitebox",
+    "attack": "fgsm",
+    "eps_255": 1.0,
+    "accuracy": 0.4964
+  },
+  {
+    "scenario": "transfer_rgb_to_xzk",
+    "attack": "fgsm",
+    "eps_255": 1.0,
+    "accuracy": 0.7784
+  },
+  {
+    "scenario": "xzk_bpda_whitebox",
+    "attack": "fgsm",
+    "eps_255": 1.0,
+    "accuracy": 0.4688
+  },
+  {
+    "scenario": "rgb_whitebox",
+    "attack": "pgd",
+    "eps_255": 1.0,
+    "accuracy": 0.1764
+  },
+  {
+    "scenario": "transfer_rgb_to_xzk",
+    "attack": "pgd",
+    "eps_255": 1.0,
+    "accuracy": 0.7872
+  },
+  {
+    "scenario": "xzk_bpda_whitebox",
+    "attack": "pgd",
+    "eps_255": 1.0,
+    "accuracy": 0.1744
+  }
+]

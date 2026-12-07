@@ -180,7 +180,9 @@ def main():
     parser.add_argument("--eps", nargs="+", type=float, default=[1, 2, 4, 8])
     parser.add_argument("--pgd-steps", type=int, default=10)
     parser.add_argument("--pgd-alpha", type=float, default=0.0)
+    parser.add_argument("--skip-clean", action="store_true")
     parser.add_argument("--skip-bpda", action="store_true")
+    parser.add_argument("--no-summary", action="store_true")
     parser.add_argument("--max-samples", type=int, default=None)
     args = parser.parse_args()
 
@@ -293,14 +295,15 @@ def main():
 
         rows = []
 
-        if rgb_model is not None:
-            rgb_clean = eval_clean(rgb_model, test_loader, device, desc="Clean RGB")
-            rows.append({"scenario": "rgb_clean", "attack": "none", "eps_255": 0, "accuracy": rgb_clean})
-            print(f"  [DONE] rgb_clean = {rgb_clean*100:.2f}%", flush=True)
-        if xzk_wrapper is not None:
-            xzk_clean = eval_clean(xzk_wrapper, test_loader, device, desc="Clean XZK")
-            rows.append({"scenario": "xzk_clean", "attack": "none", "eps_255": 0, "accuracy": xzk_clean})
-            print(f"  [DONE] xzk_clean = {xzk_clean*100:.2f}%", flush=True)
+        if not args.skip_clean:
+            if rgb_model is not None:
+                rgb_clean = eval_clean(rgb_model, test_loader, device, desc="Clean RGB")
+                rows.append({"scenario": "rgb_clean", "attack": "none", "eps_255": 0, "accuracy": rgb_clean})
+                print(f"  [DONE] rgb_clean = {rgb_clean*100:.2f}%", flush=True)
+            if xzk_wrapper is not None:
+                xzk_clean = eval_clean(xzk_wrapper, test_loader, device, desc="Clean XZK")
+                rows.append({"scenario": "xzk_clean", "attack": "none", "eps_255": 0, "accuracy": xzk_clean})
+                print(f"  [DONE] xzk_clean = {xzk_clean*100:.2f}%", flush=True)
 
         alpha_val = (args.pgd_alpha / 255.0) if args.pgd_alpha > 0 else None
 
@@ -363,8 +366,9 @@ def main():
             writer.writeheader()
             writer.writerows(rows)
 
-        plot_single_model_curves(rows, args.out_dir / "attack_curves.png", model_name=args.out_dir.name)
-        plot_all_models_summary(args.out_dir.parent)
+        if not args.no_summary:
+            plot_single_model_curves(rows, args.out_dir / "attack_curves.png", model_name=args.out_dir.name)
+            plot_all_models_summary(args.out_dir.parent)
         print(f"Saved results -> {args.out_dir}", flush=True)
     finally:
         if pool is not None:
