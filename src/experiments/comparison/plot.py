@@ -19,8 +19,10 @@ def mean(values):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
-    parser.add_argument("--output-dir", type=Path, default=Path(__file__).parent / "figures")
+    parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
+    if args.output_dir is None:
+        args.output_dir = args.root / "figures"
     jobs = evaluation_jobs()
     records = []
     reference_indices = None

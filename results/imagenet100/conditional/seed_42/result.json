@@ -1,0 +1,50 @@
+{
+  "name": "conditional",
+  "seed": 42,
+  "num_classes": 100,
+  "model_kind": "conditional_axon",
+  "fixed_profile": null,
+  "arguments": {
+    "name": "conditional",
+    "baseline_dir": "results/imagenet100/baseline/seed_42",
+    "output_dir": "results/imagenet100",
+    "dataset": "bestornot04/imagenet-100",
+    "seed": 42,
+    "batch_size": 32,
+    "workers": 8,
+    "epochs": 100,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "max_sigma": 3.0,
+    "anchor_sigma": 0.85,
+    "conditioner_hidden": 128,
+    "noise_warmup_epochs": 5,
+    "noise_ramp_epochs": 25,
+    "zero_probability": 0.2,
+    "shared_probability": 0.3,
+    "single_probability": 0.3,
+    "fixed_profile": null,
+    "save_final_checkpoint": true
+  },
+  "blocks": [
+    "V1",
+    "V2",
+    "V4",
+    "IT"
+  ],
+  "epochs": 100,
+  "max_sigma": 3.0,
+  "anchor_sigma": 0.85,
+  "conditioner_hidden": 128,
+  "noise_warmup_epochs": 5,
+  "noise_ramp_epochs": 25,
+  "sampling_probabilities": {
+    "zero": 0.2,
+    "shared": 0.3,
+    "single": 0.3,
+    "independent": 0.19999999999999996
+  },
+  "best_selection_score": 0.6386000000000001,
+  "validation_zero_accuracy": 0.7052,
+  "validation_anchor_accuracy": 0.6368
+}

@@ -1,0 +1,21 @@
+{
+  "profile": [
+    1.25,
+    1.25,
+    1.25,
+    1.25
+  ],
+  "seed": 42,
+  "epsilon_px": 8,
+  "attack": "pgd",
+  "examples": 2500,
+  "pgd_steps": 10,
+  "accuracy": {
+    "baseline_clean": 0.7816,
+    "clean": 0.5184,
+    "baseline_direct": 0.0,
+    "transfer": 0.492,
+    "white_eot": 0.0632,
+    "white_bpda": 0.0508
+  }
+}

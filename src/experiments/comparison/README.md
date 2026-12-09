@@ -145,23 +145,23 @@ seed по `results.csv`. Истории и аргументы обучения �
 
 ## Полученные результаты и графики
 
-Полные таблицы и интерпретация текущего снимка приведены в
-[главном README](../../../README.md). При шуме 0.50 условная модель относительно
+При шуме 0.50 условная модель относительно
 фиксированного специалиста с conditioner теряет 2.67 п.п. clean accuracy,
 но выигрывает 4.04 п.п. прямой PGD 4/255. При 0.85 разницы равны −4.69 и +4.17 п.п.
 Все эти значения получены при включённом шуме на одинаковых 512 изображениях.
 Общий профиль 2.50 снижает clean accuracy условной модели до 6.58%.
 
-![Общие уровни шума, три seed](figures/common_profiles.png)
+![Общие уровни шума, три seed](../../../results/caltech/comparison/figures/common_profiles.png)
 
-![Зависимость от epsilon для all_085](figures/epsilon_comparison.png)
+![Зависимость от epsilon для all_085](../../../results/caltech/comparison/figures/epsilon_comparison.png)
 
-![Парное сравнение на профилях адаптивного поиска](figures/adaptive_matched.png)
+![Парное сравнение на профилях адаптивного поиска](../../../results/caltech/comparison/figures/adaptive_matched.png)
 
 Столбики погрешности показывают стандартное отклонение по seed. Для адаптивного
 сравнения используются только seed, завершённые для обеих моделей данного порядка.
 Воспроизвести графики из каталога с `main.py` можно командой
-`python3 experiments/comparison/plot.py results/comparison_v1`.
+`python3 experiments/comparison/plot.py results/comparison_v1`. Скрипт сохранит
+их в `results/comparison_v1/figures`.
 Скрипт проверяет манифест, протокол и одинаковые тестовые индексы готовых прогонов.
 
 В локальном снимке файлы весов удалены по запросу. Метрики, JSON и истории сохранены,
